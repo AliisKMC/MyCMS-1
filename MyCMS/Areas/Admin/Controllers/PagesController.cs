@@ -68,7 +68,7 @@ namespace MyCMS.Areas.Admin.Controllers
                 if(imgNews != null)
                 {
                     page.ImageName = Guid.NewGuid().ToString() + Path.GetExtension(imgNews.FileName);
-                    string strSavePath=Directory.GetCurrentDirectory()+"/wwwroot/PageImages" + page.ImageName;
+                    string strSavePath=Directory.GetCurrentDirectory()+"/wwwroot/PageImages/" + page.ImageName;
 
                     using (var stream = new FileStream(strSavePath, FileMode.Create))
                     {
