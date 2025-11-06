@@ -109,7 +109,7 @@ namespace MyCMS.Areas.Admin.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("GroupId,Title,ShortDescription,Content,Visit,ImageName,Tags,ShowInSlider,Id,CreateDate,ModifiedDate,IsDelete")] Page page)
+        public async Task<IActionResult> Edit(int id, [Bind("GroupId,Title,ShortDescription,Content,Visit,ImageName,Tags,ShowInSlider,Id,CreateDate,ModifiedDate,IsDelete")] Page page, IFormFile? imgNews)
         {
             if (id != page.Id)
             {
@@ -118,8 +118,27 @@ namespace MyCMS.Areas.Admin.Controllers
 
             if (ModelState.IsValid)
             {
-                try
+                
+                    try
                 {
+                    if (imgNews != null)
+                    {
+                        if(page.ImageName!="nophoto")
+                        {
+                            string strDeletePath = Directory.GetCurrentDirectory() + "/wwwroot/PageImages/" + page.ImageName;
+                            if(System.IO.File.Exists(strDeletePath))
+                            {
+                                System.IO.File.Delete(strDeletePath);
+                            }
+                        }
+                        page.ImageName = Guid.NewGuid().ToString() + Path.GetExtension(imgNews.FileName);
+                        string strSavePath = Directory.GetCurrentDirectory() + "/wwwroot/PageImages/" + page.ImageName;
+
+                        using (var stream = new FileStream(strSavePath, FileMode.Create))
+                        {
+                            imgNews.CopyTo(stream);
+                        }
+                    }
                     _context.Update(page);
                     await _context.SaveChangesAsync();
                 }
@@ -167,7 +186,8 @@ namespace MyCMS.Areas.Admin.Controllers
             var page = await _context.Page.FindAsync(id);
             if (page != null)
             {
-                _context.Page.Remove(page);
+                page.IsDelete = true;
+                _context.Update(page);
             }
 
             await _context.SaveChangesAsync();
