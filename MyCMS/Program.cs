@@ -27,6 +27,7 @@ builder.Services.AddDbContext<MyDbContext>(options => options.UseSqlServer(build
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPageGroupService, PageGroupService>();
+builder.Services.AddScoped<IPageService, PageService>();
 
 var app = builder.Build();
 
